@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jColorPicker · jQuery 颜色选择插件示例</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6fa;color:#242a33;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Arial,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 56px}
+  header{margin-bottom:24px}
+  h1{margin:0 0 6px;font-size:28px;letter-spacing:-.5px}
+  h1 span{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:20px;background:#e7efff;color:#2f7cf6;font-size:12px;vertical-align:middle;letter-spacing:0}
+  header p{margin:0;color:#6b7482}
+  .badges{margin-top:12px}
+  .badge{display:inline-block;margin:0 6px 6px 0;padding:3px 10px;border:1px solid #dfe4ec;border-radius:5px;background:#fff;color:#5c6675;font-size:12px}
+  .card{background:#fff;border:1px solid #e3e8ef;border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 2px 10px rgba(28,40,64,.04)}
+  h2{margin:0 0 14px;font-size:16px;font-weight:600}
+  .grid{display:flex;gap:20px;flex-wrap:wrap}
+  .grid>.card{flex:1 1 400px;min-width:320px}
+  pre{margin:0;padding:16px;border-radius:8px;background:#f7f9fc;border:1px solid #e8ecf3;color:#3b4557;font:12.5px/1.7 Consolas,"Courier New",monospace;overflow:auto}
+  code{font:12.5px/1.6 Consolas,"Courier New",monospace;background:#f1f4f9;padding:1px 5px;border-radius:4px}
+  .hint{margin:12px 0 0;color:#7a8493;font-size:12.5px}
+  .row{display:flex;align-items:center;gap:12px}
+  .color-input{width:180px;height:38px;padding:0 12px;border:1px solid #d8dee8;border-radius:7px;font:14px Consolas,monospace;color:#242a33;outline:none;background:#fff}
+  .color-input:focus{border-color:#2f7cf6;box-shadow:0 0 0 3px rgba(47,124,246,.14)}
+  .preview{width:38px;height:38px;border-radius:8px;border:1px solid rgba(0,0,0,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+  .kv{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .kv>div{flex:1 1 46%;min-width:150px;padding:9px 11px;background:#f7f9fc;border:1px solid #eceff4;border-radius:7px}
+  .kv span{display:block;color:#8a93a1;font-size:11px;letter-spacing:.6px}
+  .kv b{font:13px Consolas,"Courier New",monospace;color:#2b3442;word-break:break-all}
+  .btns{margin-top:16px;display:flex;flex-wrap:wrap;gap:7px}
+  button{height:32px;padding:0 12px;border:1px solid #d9dfe8;border-radius:6px;background:#fff;color:#3a4453;font-size:12.5px;cursor:pointer;font-family:inherit}
+  button:hover{border-color:#2f7cf6;color:#2f7cf6;background:#f6f9ff}
+  button.primary{background:#2f7cf6;border-color:#2f7cf6;color:#fff;font-weight:600;height:36px;padding:0 18px}
+  button.primary:hover{background:#2069df;color:#fff}
+  #inline-host{max-width:300px;margin:0 auto}
+  .inline-val{margin-top:12px;text-align:center;color:#7a8493;font:12.5px Consolas,monospace}
+  .log{height:240px;overflow-y:auto;border:1px solid #eceff4;border-radius:8px;background:#fafbfd;padding:8px 10px}
+  .log-line{display:flex;gap:8px;padding:4px 2px;border-bottom:1px dashed #edf0f4;font:12px Consolas,monospace;align-items:baseline}
+  .log-tag{flex:0 0 88px;color:#2f7cf6;font-weight:600}
+  .log-time{flex:0 0 66px;color:#a0a8b4}
+  .log-text{color:#4b5563;word-break:break-all}
+  .st-sum{margin:14px 0 8px;padding:9px 12px;border-radius:7px;font-weight:600;font-size:13px}
+  .st-sum.good{background:#e8f7ef;color:#137a4c}
+  .st-sum.bad{background:#fdecec;color:#c0392b}
+  .st-wrap{max-height:260px;overflow-y:auto;font:12px/1.9 Consolas,monospace}
+  .st-line{border-bottom:1px dashed #eef1f5;color:#4b5563}
+  .st-line b{display:inline-block;width:44px;color:#137a4c}
+  .st-line.bad,.st-line.bad b{color:#c0392b}
+  footer{color:#939ba8;font-size:12px;text-align:center;margin-top:8px}
+  #fatal{display:none;max-width:720px;margin:60px auto;padding:20px;border:1px solid #f3c2be;border-radius:10px;background:#fff4f2;color:#a0362b}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>jColorPicker <span>v1.0.0</span></h1>
+    <p>参考截图的 SV 面板 + 色相条 + RGB/HEX + 色块版式；单文件、零样式依赖，任何 jQuery 项目直接引入。</p>
+    <div class="badges">
+      <span class="badge">jQuery ≥ 1.7</span>
+      <span class="badge">严格 ES5</span>
+      <span class="badge">CSS 自动注入</span>
+      <span class="badge">多实例隔离</span>
+      <span class="badge">鼠标 + 触摸</span>
+      <span class="badge">无全局样式污染</span>
+    </div>
+  </header>
+
+  <div id="fatal">
+    <b>依赖未加载。</b> 示例页通过 CDN 引入 jQuery，请检查网络；或把本地 <code>jquery.min.js</code> 放到本目录，修改页面底部第一个 script 的 src。插件文件与自检脚本均为本地相对路径。
+  </div>
+
+  <section class="card">
+    <h2>最小接入</h2>
+    <pre>&lt;input id="color" value="#e63946"&gt;
+
+&lt;script src="jquery.min.js"&gt;&lt;/script&gt;
+&lt;script src="jquery.colorpicker.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  $('#color').jColorPicker({
+    onChange: function (color, inst) { console.log(color.hex, color.css); }
+  });
+&lt;/script&gt;</pre>
+    <p class="hint">不需要额外引 CSS —— 首次初始化时插件会注入一次 <code>&lt;style id="jcp-styles"&gt;</code>；全部选择器以 <code>.jcp-</code> 开头。</p>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>① 下拉模式 · 绑定 input</h2>
+      <div class="row">
+        <input id="demo-input" class="color-input" value="#e63946" autocomplete="off">
+        <div id="preview" class="preview"></div>
+      </div>
+      <div class="kv">
+        <div><span>HEX</span><b id="kv-hex">—</b></div>
+        <div><span>RGB</span><b id="kv-rgb">—</b></div>
+        <div><span>HSV</span><b id="kv-hsv">—</b></div>
+        <div><span>OUTPUT (写入 input)</span><b id="kv-css">—</b></div>
+      </div>
+      <div class="btns">
+        <button id="btn-random">随机色</button>
+        <button id="btn-get">读取色值</button>
+        <button id="btn-alpha">透明度开关</button>
+        <button id="btn-theme">深浅主题</button>
+        <button id="btn-disable">禁用 / 启用</button>
+        <button id="btn-reset">重置</button>
+        <button id="btn-swatches">自定义色块</button>
+        <button id="btn-rebuild">销毁并重建</button>
+      </div>
+      <p class="hint">点击输入框弹出面板；支持拖拽取色、手动输入 RGB/HEX、屏幕吸管（Chrome/Edge 支持 EyeDropper 时显示）、点击外部或 Esc 关闭。</p>
+    </section>
+
+    <section class="card">
+      <h2>② inline 常驻模式</h2>
+      <div id="inline-host"></div>
+      <div class="inline-val" id="inline-val">—</div>
+      <p class="hint"><code>inline: true</code> 时面板直接内嵌到容器，不定位、不关闭；本例额外开启透明度和自定义色块。</p>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>③ 事件日志</h2>
+      <div id="log" class="log"></div>
+      <p class="hint">目标元素上可监听：<code>jcp:change</code> / <code>jcp:show</code> / <code>jcp:hide</code> / <code>jcp:select</code> / <code>jcp:clear</code> / <code>jcp:destroy</code>，以及原生 <code>input</code>、<code>change</code>。</p>
+    </section>
+
+    <section class="card">
+      <h2>④ 浏览器端集成自检</h2>
+      <p class="hint" style="margin:0 0 14px">在真实 jQuery + DOM 环境里验证结构、双向同步、option 动态开关、多实例隔离、destroy 后的 DOM 与事件残留。测试用的临时元素会自动清理。</p>
+      <button id="btn-selftest" class="primary">运行浏览器端自检</button>
+      <div id="selftest-out"></div>
+    </section>
+  </div>
+
+  <footer>命令行另可运行：node test/color.test.js（颜色算法与静态契约自测）</footer>
+</div>
+
+<!-- 示例页自带一份 jQuery 便于离线演示；实际项目删掉这一行即可，插件直接用你项目里已有的 jQuery -->
+<script src="vendor/jquery.min.js"></script>
+<script>window.jQuery || document.write('<script src="https://code.jquery.com/jquery-3.7.1.min.js"><\/script>');</script>
+<script src="jquery.colorpicker.js"></script>
+<script src="test/browser.selftest.js"></script>
+<script>
+(function () {
+  'use strict';
+  if (!window.jQuery || !window.jQuery.fn.jColorPicker || !window.jcpSelfTest) {
+    document.getElementById('fatal').style.display = 'block';
+    return;
+  }
+  var $ = window.jQuery;
+  var alphaOn = false, darkOn = false, disabled = false, lastLog = 0;
+  var CUSTOM_SWATCHES = ['#e63946', '#f77f00', '#fcbf49', '#eae2b7', '#2a9d8f', '#2f7cf6',
+                         '#457b9d', '#1d3557', '#6a4c93', '#198754', '#dc3545', '#000000'];
+
+  function log(type, text) {
+    var $line = $('<div class="log-line"></div>');
+    $line.append($('<span class="log-tag"></span>').text(type));
+    $line.append($('<span class="log-time"></span>').text(new Date().toTimeString().slice(0, 8)));
+    $line.append($('<span class="log-text"></span>').text(text));
+    $('#log').prepend($line);
+    if ($('#log').children().length > 60) { $('#log').children().last().remove(); }
+  }
+  function throttledLog(type, text) {
+    var now = new Date().getTime();
+    if (now - lastLog < 250) { return; }
+    lastLog = now;
+    log(type, text);
+  }
+  function render(e, c) {
+    if (!c) { return; }
+    $('#preview').css('background-color', c.css);
+    $('#kv-hex').text(c.hex.toUpperCase());
+    $('#kv-rgb').text(c.rgb.r + ', ' + c.rgb.g + ', ' + c.rgb.b);
+    $('#kv-hsv').text(Math.round(c.hsv.h) + '°, ' + Math.round(c.hsv.s * 100) + '%, ' + Math.round(c.hsv.v * 100) + '%');
+    $('#kv-css').text(c.css);
+  }
+  function randomHex() {
+    var n = Math.floor(Math.random() * 16777216).toString(16);
+    while (n.length < 6) { n = '0' + n; }
+    return '#' + n;
+  }
+
+  function initDemo() {
+    var $el = $('#demo-input');
+    $el.off('.demoCtl');
+    $el.jColorPicker({
+      color: $el.val() || '#e63946',
+      showAlpha: alphaOn,
+      theme: darkOn ? 'dark' : 'light',
+      onChange: function (c) { throttledLog('onChange', c.hex + ' / ' + c.css); },
+      onSelect: function (c) { log('onSelect', c.hex); }
+    });
+    if (disabled) { $el.jColorPicker('disable'); }
+    $el.on('jcp:change.demoCtl', render);
+    $el.on('jcp:show.demoCtl', function () { log('jcp:show', '面板打开'); });
+    $el.on('jcp:hide.demoCtl', function () { log('jcp:hide', '面板关闭'); });
+    $el.on('jcp:select.demoCtl', function (evt, c) { log('jcp:select', c.hex); });
+    $el.on('jcp:clear.demoCtl', function () { log('jcp:clear', '输入已清空'); });
+    $el.on('jcp:destroy.demoCtl', function () { log('jcp:destroy', '实例已销毁'); });
+    render(null, $el.jColorPicker('getValue'));
+  }
+
+  $(function () {
+    initDemo();
+
+    $('#inline-host').jColorPicker({
+      inline: true,
+      color: '#2f7cf6',
+      showAlpha: true,
+      swatches: CUSTOM_SWATCHES,
+      onChange: function (c) { $('#inline-val').text(c.hex.toUpperCase() + '   ' + c.css); }
+    });
+    $('#inline-val').text($('#inline-host').jColorPicker('getValue').hex.toUpperCase());
+
+    $('#btn-random').on('click', function () {
+      var v = randomHex();
+      $('#demo-input').jColorPicker('setValue', v);
+      log('setValue', v);
+    });
+    $('#btn-get').on('click', function () {
+      var c = $('#demo-input').jColorPicker('getValue');
+      log('getValue', c.hex + ' | rgb(' + c.r + ',' + c.g + ',' + c.b + ') | ' + c.css);
+    });
+    $('#btn-alpha').on('click', function () {
+      alphaOn = !alphaOn;
+      $('#demo-input').jColorPicker('option', 'showAlpha', alphaOn);
+      log('option', 'showAlpha = ' + alphaOn);
+    });
+    $('#btn-theme').on('click', function () {
+      darkOn = !darkOn;
+      $('#demo-input').jColorPicker('option', 'theme', darkOn ? 'dark' : 'light');
+      log('option', 'theme = ' + (darkOn ? 'dark' : 'light'));
+    });
+    $('#btn-disable').on('click', function () {
+      disabled = !disabled;
+      $('#demo-input').jColorPicker(disabled ? 'disable' : 'enable');
+      log('state', disabled ? '已禁用' : '已启用');
+    });
+    $('#btn-reset').on('click', function () {
+      $('#demo-input').jColorPicker('reset');
+      log('reset', '回到初始颜色');
+    });
+    $('#btn-swatches').on('click', function () {
+      $('#demo-input').jColorPicker('option', 'swatches', CUSTOM_SWATCHES);
+      log('option', 'swatches = 12 个自定义色块');
+    });
+    $('#btn-rebuild').on('click', function () {
+      $('#demo-input').jColorPicker('destroy');
+      initDemo();
+      log('destroy', '已销毁并重新初始化');
+    });
+
+    $('#btn-selftest').on('click', function () {
+      var r = window.jcpSelfTest();
+      var $out = $('#selftest-out').empty();
+      $out.append($('<div class="st-sum"></div>')
+        .addClass(r.failed ? 'bad' : 'good')
+        .text((r.failed ? '✗ ' : '✓ ') + r.passed + ' 项通过 / ' + r.failed + ' 项失败'));
+      var $wrap = $('<div class="st-wrap"></div>');
+      for (var i = 0; i < r.lines.length; i++) {
+        var line = r.lines[i];
+        var $l = $('<div class="st-line"></div>').addClass(line[0] === 'PASS' ? 'ok' : 'bad');
+        $l.append($('<b></b>').text(line[0]), document.createTextNode(' ' + line[1]));
+        $wrap.append($l);
+      }
+      $out.append($wrap);
+      log('selftest', r.passed + ' 通过 / ' + r.failed + ' 失败');
+    });
+
+    log('ready', '插件已加载，jQuery ' + $.fn.jquery);
+  });
+}());
+</script>
+</body>
+</html>

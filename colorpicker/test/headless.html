@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>jColorPicker headless selftest</title></head>
+<body>
+<pre id="result">PENDING</pre>
+<script src="../vendor/jquery.min.js"></script>
+<script src="../jquery.colorpicker.js"></script>
+<script src="browser.selftest.js"></script>
+<script>
+(function () {
+  'use strict';
+  var out;
+  try {
+    out = window.jcpSelfTest();
+  } catch (e) {
+    out = { passed: 0, failed: 1, lines: [['FAIL', String(e && e.message ? e.message : e)]] };
+  }
+  var failures = [];
+  for (var i = 0; i < out.lines.length; i++) {
+    if (out.lines[i][0] === 'FAIL') { failures.push(out.lines[i][1]); }
+  }
+  var summary = { passed: out.passed, failed: out.failed, total: out.lines.length, failures: failures };
+  document.getElementById('result').textContent = 'JCP_RESULT=' + JSON.stringify(summary);
+  document.documentElement.setAttribute('data-jcp-done', out.failed ? 'failed' : 'passed');
+}());
+</script>
+</body>
+</html>
